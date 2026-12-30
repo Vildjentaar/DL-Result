@@ -1,6 +1,8 @@
-# Metal Cover Pipeline
+# Planning Rock and Metal Accompaniment from Multitrack MIDI
 
-End-to-end offline pipeline that converts an input audio file (`.mp3`, `.wav`, `.flac`, `.m4a`, `.ogg`) into a single rendered metal cover audio file (`.wav` or `.mp3`).
+**Deep Learning Course Project 2026** — Demirhan Uray & Yusuf Kalkan (Akdeniz University)
+
+End-to-end symbolic arrangement and offline rendering pipeline that converts an input MIDI or audio file (`.mp3`, `.wav`, `.flac`, `.m4a`, `.ogg`) into an editable multitrack metal/rock arrangement (`.mid`) and a rendered cover audio mix (`.wav` or `.mp3`).
 
 ```
 Input Audio
@@ -23,13 +25,15 @@ Input Audio
 | `app/run_pipeline.py` | End-to-end orchestrator (temp folder cleanup, `.wav`/`.mp3` export) |
 | `app/run_portable.py` | Audio -> MIDI + aligned vocal stem runner |
 | `app/src/songgen/` | Band planner, arrangement, articulation, and audio analysis code |
-| `models/` | Trained checkpoints (`band_planner_v2b_s202.pt`, `role_velocity_v4_modular_s42.pt`, `955717e8-8726e21a.th`, `small0.ckpt`, `basic_pitch.onnx`) |
+| `models/` | Trained checkpoints (`band_planner_v2b_s202.pt`, `band_planner_clean_v2.pt`, `role_velocity_v4_modular_s42.pt`, `955717e8-8726e21a.th`, `small0.ckpt`, `basic_pitch.onnx`) |
 | `renderer/renderer.py` | Headless DawDreamer (VST3) + `sfizz_render` (SFZ) renderer |
 | `renderer/config.json` | Mix settings, drum map, and relative paths to plugins/SFZ/states |
 | `renderer/states/` | Saved VST3 tone/routing state files (`ample*.state`, `bass.state`) |
 | `renderer/tools/sfizz/` | `sfizz_render.exe` + `sfizz.dll` (Windows x64, v1.2.3) |
 | `renderer/soundfonts/salamander-drumkit/` | Open-source Salamander Drumkit SFZ (`ALL.sfz` + compact samples) |
-| `evidence/` | Planner comparison counts and scripts (`recount.py`, `check_inputs.py`, `ablation.json`) |
+| `evidence/` | Pre-extracted numeric evaluation dataset (`band_data.npz`), reference metrics (`ablation.json`), and reproduction scripts (`check_inputs.py`, `recount.py`) |
+| `scripts/` | Portable training and dataset preparation scripts (`train_band_planner_v2b.py`, `prepare_clean_band_v2.py`, `evaluate_band_chords.py`) |
+| `demo/` | Original copyright-free 40-bar synthetic MIDI pair (`synth_40bar_input.mid`, `synth_40bar_metal_v2b.mid`) and interactive browser lab (`MIDI_Demo.html`) |
 
 ---
 
@@ -109,16 +113,30 @@ Optional flags: `-Style metal|rock`, `-Bpm <num>`, `-Downbeat <sec>`, `-Bars <in
 
 Outputs `<stem>_metal_cover.mid` and `<stem>_vocals.wav` next to the input audio.
 
-### Verification checks
+### Reproducing Paper Results (Table 1 & Training)
+
+No GPU, audio files, or commercial VST3 plugins are required to reproduce the main planner comparison and input-masking ablation reported in the paper:
 
 ```powershell
-# Verify planner comparison arithmetic from aggregate counts (no GPU/plugins needed)
+# 1. Live PyTorch inference on CPU reproducing all 5 rows of Table 1 (779 internal test windows)
+python evidence/check_inputs.py --device cpu --out outputs/ablation_repeat.json
+
+# 2. Fast arithmetic verification from saved counts (no PyTorch required)
 python evidence/recount.py
 
-# Unit tests for MIDI mapping, mixing, sfizz/DawDreamer rendering
+# 3. Retrain BandPlanner V2b across seeds 42, 101, 202 on the numeric dataset
+python scripts/train_band_planner_v2b.py --data evidence/band_data.npz --out outputs/band_planner_v2b
+
+# 4. Unit tests for MIDI mapping, mixing, and sfizz/DawDreamer rendering
 cd renderer
 ..\.venv\Scripts\python.exe -m unittest -v test_renderer
 ```
+
+See [evidence/README.md](evidence/README.md) for full protocol details, SHA-256 verification hashes, and evaluation boundaries.
+
+### Interactive MIDI Demo (Offline)
+
+Open `demo/MIDI_Demo.html` in any browser to inspect the original 40-bar synthetic MIDI (`demo/synth_40bar_input.mid`), the generated BandPlanner V2b + Mode E arrangement (`demo/synth_40bar_metal_v2b.mid`, preserving 151/151 lead notes with a 12-note guitar solo in bars 25–28), and the full experimental results.
 
 ---
 

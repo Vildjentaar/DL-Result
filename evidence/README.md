@@ -1,27 +1,43 @@
-# Reproducing the planner comparison
+# Reproducing the planner comparison (Table 1)
 
-Use repository revision c4ccc5e or check compatibility with the same versions of band_cover.py, band_train.py, band_plan.py and band_planner_v2.py. The experimental scripts in this folder are separate from the repository. No changes were pushed.
+This folder contains the pre-extracted numeric feature dataset (`band_data.npz`), the reference results (`ablation.json`), and the scripts needed to verify and reproduce the paired baseline vs. BandPlanner V2b input-masking ablation reported in the paper.
 
-## Quick check with no model or data access
+## 1. Full model inference reproduction (CPU, no GPU or VST plugins needed)
 
-Run python recount.py in this directory. It computes root accuracy and micro-F1 from aggregate counts in ablation.json and checks the table. It verifies the arithmetic only. Do not present it as independent model inference.
+From the repository root:
 
-## Repeat inference
+```powershell
+python evidence/check_inputs.py --device cpu --out outputs/ablation_repeat.json
+```
 
-Install the repository with its cover extras and PyTorch. From the repository root with this folder copied to evidence, run in PowerShell
+`check_inputs.py` automatically adds `app/src` to `sys.path` and defaults to:
+- `--data evidence/band_data.npz`
+- `--base models/band_planner_clean_v2.pt`
+- `--v2b models/band_planner_v2b_s202.pt`
 
-    $env:PYTHONPATH = (Resolve-Path src).Path
-    python evidence/check_inputs.py --device cpu --out repeat.json
+It loads both checkpoints in evaluation mode, verifies their SHA-256 digests against `ablation.json`, runs all five configurations (`clean_full`, `v2b_full`, `v2b_no_pitch`, `v2b_no_onsets`, `v2b_no_lead`) on the 779 internal test windows, and writes the full JSON report. Minor last-decimal differences can arise across PyTorch versions near decision thresholds.
 
-Use --data, --base and --v2b to supply equivalent paths. Defaults are in check_inputs.py. Required inputs are the prepared clean_band_v2 band_data.npz and the two model weights. Compare SHA-256 values with ablation.json. No audio, plugins or GPU required for these metrics. A CPU repeat used torch 2.11.0+cu128, four threads, batches of 64 and both models in evaluation mode. Last decimal differences can result from arithmetic near decision thresholds. Use only trusted local model files.
+## 2. Retraining BandPlanner V2b from scratch
 
-For a public code release document access to the GigaMIDI version, preprocessing manifests, dependencies and checkpoints. Include the data preparation and training commands with portable paths. A public score table or demo alone does not reproduce model results. Do not publish restricted data, vendor assets, credentials or private machine paths.
+To retrain `BandPlannerV2b` across the three seeds (`42`, `101`, `202`) on the included numeric dataset:
+
+```powershell
+python scripts/train_band_planner_v2b.py --data evidence/band_data.npz --out outputs/band_planner_v2b
+```
+
+## 3. Quick arithmetic check (no PyTorch required)
+
+```powershell
+python evidence/recount.py
+```
+
+`recount.py` recomputes root accuracy and groove micro-F1 from aggregate counts in `ablation.json`. It verifies arithmetic only (not independent model inference).
 
 ## Protocol and boundaries
 
-- Source subset clean-band-v2-from-labeled-v3. The kept manifest has 1,603 train, 146 validation and 184 internal-test MIDI files. The NPZ has 6,481 train windows, 613 validation windows and 779 internal test windows. V2b used 6,259 style-labeled train windows. File counts are not counts of independent compositions.
-- Each input contains 16 half-bars. In each half-bar the first 12 features encode normalized pitch class duration. The last eight are binary onsets on a sixteenth-note grid. Style is held constant within each comparison.
-- The baseline is the earlier trained clean planner. V2b has 596,981 parameters. The training script uses AdamW, 28 epochs, batch 64, learning rate 0.0012, random pitch transposition with matching labels, and validation selection over seeds 42, 101 and 202. Its training loss combines chord CE, 0.35 times root CE and 1.25 times masked, style-weighted groove BCE. The selected seed is 202. Do not present these single-checkpoint results as three-seed means.
-- Root is the root of the argmax 36-class chord. The label comes from a MIDI-derived proxy, not a human annotation. Of 12,464 half-bars, 11,509 have proxy labels. Groove micro-F1 pools observed bass, guitar, kick, snare and hi-hat positions. Missing labels are masked. The fixed score uses logit >= 0. The calibrated score uses each checkpoint's per-role thresholds from validation. Each masked run reuses the full V2b thresholds.
-- All ablation rows use the same selected V2b checkpoint, no retraining. Zeroing pitch features while keeping onset flags can be outside the training distribution. It tests reliance on a feature group, not the causal effect of a different architecture, learned motif recurrence, perceptual quality or the production renderer. The internal test split was used in earlier comparisons. This is a repeat analysis, not a fresh blind evaluation.
-- Development records for six full songs showed identical lead and tempo for the planner comparison with Mode E. This is separate from planner test accuracy. The 40-bar demo is an original synthetic example from the team's handoff package. Its stacked lead notes and timing were verified directly on the exported MIDI. No human preference result is claimed.
+- **Source subset (`clean-band-v2-from-labeled-v3`):** Derived from GigaMIDI with leakage filtering (`scripts/prepare_clean_band_v2.py`). The kept manifest contains 1,603 train, 146 validation, and 184 internal-test MIDI files. `band_data.npz` stores 6,481 train windows (6,259 style-labeled), 613 validation windows, and 779 internal test windows as numeric feature tensors (no copyrighted MIDI/audio is redistributed).
+- **Window representation:** Each input contains 16 half-bars (8 bars in 4/4). The first 12 features per half-bar encode normalized pitch-class duration; the last 8 are binary sixteenth-note onset flags. Style is held constant within each comparison.
+- **Models & training:** The baseline is `models/band_planner_clean_v2.pt`. `BandPlannerV2b` (`models/band_planner_v2b_s202.pt`) has 596,981 trainable parameters, trained with AdamW (`lr=1.2e-3`, `wd=3e-2`, batch 64, 28 epochs), random 12-tone pitch transposition with equivariant labels, and validation selection across seeds 42, 101, and 202 (selected seed: 202). Loss combines chord CE, `0.35 ×` root CE, and `1.25 ×` masked style-weighted groove BCE.
+- **Metrics:** Root accuracy evaluates the root of the argmax 36-class chord against MIDI-derived proxy labels (11,509 valid half-bars out of 12,464). Groove micro-F1 pools observed bass, rhythm guitar, kick, snare, and hi-hat positions; missing labels are masked. Fixed F1 uses `logit >= 0`; calibrated F1 uses per-role validation thresholds. Masked runs reuse the full V2b weights and thresholds.
+- **Boundaries:** Zeroing pitch features while keeping onset flags is an inference-time reliance diagnostic (not retraining) and can lie outside the training distribution. The internal test split was reused across model iterations and does not measure perceptual listener preference.
+- **Synthetic demo (`demo/`):** `demo/synth_40bar_input.mid` and `demo/synth_40bar_metal_v2b.mid` are the team's original 40-bar synthetic study and its BandPlanner V2b + Mode E export (151/151 lead notes preserved, 12-note guitar solo in bars 25–28). Open `demo/MIDI_Demo.html` in any browser to inspect them interactively.
