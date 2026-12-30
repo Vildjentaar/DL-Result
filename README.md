@@ -37,7 +37,7 @@ Input Audio
 
 GitHub rejects files larger than 100 MB, so the large plugin bundle (`metal_cover_plugins_bundle.zip`) is hosted separately:
 
-- **Plugins & sfizz drum bundle (`metal_cover_plugins_bundle.zip`, ~833 MB):** `YOUR_GOOGLE_DRIVE_LINK_HERE`
+- **Plugins & sfizz drum bundle (`metal_cover_plugins_bundle.zip`, ~833 MB):** `https://drive.google.com/drive/folders/1z68WdEPdaDVmW8jrht5iWX5WhC1dnpcR?usp=sharing`
 
 Extract `metal_cover_plugins_bundle.zip` **directly into the root of `metal-cover-pipeline/`** (merging folders when prompted). It places every file in the exact path expected by `renderer/config.json`:
 
