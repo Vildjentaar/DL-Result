@@ -1,0 +1,122 @@
+{
+  "sample_rate": 48000,
+  "block_size": 512,
+  "tail_seconds": 3,
+  "vocal_gain_db": -1.5,
+  "sample_peak_ceiling_db": -1,
+  "worker_timeout_seconds": 600,
+  "instruments": {
+    "ample": {
+      "plugin": "plugins/AMH.vst3",
+      "state": "states/ample.state",
+      "load_wait_seconds": 5
+    },
+    "bass": {
+      "plugin": "plugins/CIRCVIT Bass/Circvit Bass.vst3",
+      "state": "states/bass.state",
+      "load_wait_seconds": 5
+    },
+    "drums": {
+      "backend": "sfizz",
+      "renderer": "tools/sfizz/bin/Release/sfizz_render.exe",
+      "sfz": "soundfonts/salamander-drumkit/ALL.sfz"
+    },
+    "ample_lead": {
+      "plugin": "plugins/AMH.vst3",
+      "state": "states/ample_lead.state",
+      "load_wait_seconds": 5
+    },
+    "ample_rhythm": {
+      "plugin": "plugins/AMH.vst3",
+      "state": "states/ample_rhythm.state",
+      "load_wait_seconds": 5
+    }
+  },
+  "tracks": {
+    "lead": {
+      "instrument": "ample_lead",
+      "channel": 1,
+      "gain_db": -9,
+      "pan": 0,
+      "transpose": -12,
+      "mapping_confirmed": true,
+      "latency_correction_samples": 0,
+      "keyswitches": []
+    },
+    "bass": {
+      "instrument": "bass",
+      "channel": 1,
+      "gain_db": -3,
+      "pan": 0,
+      "transpose": 0,
+      "mapping_confirmed": true,
+      "latency_correction_samples": 0,
+      "keyswitches": []
+    },
+    "rhythm": {
+      "instrument": "ample_rhythm",
+      "channel": 1,
+      "gain_db": -6,
+      "pan": -0.25,
+      "transpose": 0,
+      "mapping_confirmed": true,
+      "latency_correction_samples": 0,
+      "keyswitches": []
+    },
+    "drums": {
+      "instrument": "drums",
+      "channel": 1,
+      "gain_db": 3,
+      "pan": 0,
+      "transpose": 0,
+      "mapping_confirmed": true,
+      "latency_correction_samples": 0,
+      "keyswitches": [],
+      "strict_note_map": true,
+      "note_map": {
+        "35": 35,
+        "36": 36,
+        "37": 37,
+        "38": 38,
+        "39": 39,
+        "40": 40,
+        "41": 41,
+        "42": 42,
+        "43": 43,
+        "44": 44,
+        "45": 45,
+        "46": 46,
+        "47": 47,
+        "48": 48,
+        "49": 49,
+        "50": 50,
+        "51": 51,
+        "52": 52,
+        "53": 53,
+        "55": 55,
+        "57": 57,
+        "59": 59
+      }
+    },
+    "harmony_color": {
+      "instrument": "ample_lead",
+      "channel": 1,
+      "gain_db": -4.5,
+      "pan": 0.25,
+      "transpose": -12,
+      "mapping_confirmed": true,
+      "latency_correction_samples": 0,
+      "keyswitches": []
+    },
+    "guitar_feature": {
+      "instrument": "ample_lead",
+      "channel": 1,
+      "gain_db": -3,
+      "pan": 0,
+      "transpose": 0,
+      "mapping_confirmed": true,
+      "latency_correction_samples": 0,
+      "keyswitches": []
+    }
+  }
+}

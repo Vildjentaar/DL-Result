@@ -1,0 +1,27 @@
+# Python environments & caches
+python/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# External / large plugin binaries & vendor libraries (distributed separately)
+renderer/plugins/
+AMH_Library/
+AMH_user.xml
+*.vst3
+*.hr1
+*.nicnt
+
+# Generated audio, reports, and scratch directories
+work/
+outputs/
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.report.json
+*.tmp
+.DS_Store
+Thumbs.db

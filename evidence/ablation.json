@@ -1,0 +1,165 @@
+{
+  "torch_version": "2.11.0+cu128",
+  "device": "cpu",
+  "sha256": {
+    "band_data.npz": "f50d1be088b219c2539c7e1ccac53a9c8a2bc6f45e44beda42bf9a3a5cd4530b",
+    "band_planner_clean_v2.pt": "ac2f52b3aacba027d0d316d2c3613d5b80c7693b2ff09cf7fa5195bd8c7f5ef1",
+    "band_planner_v2b_s202.pt": "518ee4393acfd8c8b32cb29b939948a0b2b081d818cf65cccad9356dd35de1a0"
+  },
+  "all_train": 6481,
+  "style_labeled_train": 6259,
+  "validation": 613,
+  "internal_test": 779,
+  "results": {
+    "clean_full": {
+      "chord_nll": 2.518906831741333,
+      "root_accuracy": 0.3885654807090759,
+      "proxy_chord_accuracy": 0.21817708015441895,
+      "groove_micro_f1": 0.5842372860182636,
+      "proxy_chord_slots": 11509,
+      "groove_bce": 0.4225960075855255,
+      "groove_calibrated_f1": 0.6442819658795014,
+      "counts": {
+        "roots_correct": 4472,
+        "n_slots": 11509,
+        "thresholds": [
+          0.43,
+          0.35,
+          0.42,
+          0.31,
+          0.29
+        ],
+        "calibrated": {
+          "tp": 96622,
+          "fp": 69403,
+          "fn": 37290
+        },
+        "fixed": {
+          "tp": 70152,
+          "fp": 36085,
+          "fn": 63760
+        }
+      }
+    },
+    "v2b_full": {
+      "chord_nll": 2.3890771865844727,
+      "root_accuracy": 0.43418195843696594,
+      "proxy_chord_accuracy": 0.2389434427022934,
+      "groove_micro_f1": 0.5804412366912367,
+      "proxy_chord_slots": 11509,
+      "groove_bce": 0.41627857089042664,
+      "groove_calibrated_f1": 0.6502391507425391,
+      "counts": {
+        "roots_correct": 4997,
+        "n_slots": 11509,
+        "thresholds": [
+          0.41,
+          0.31,
+          0.45,
+          0.26,
+          0.27
+        ],
+        "calibrated": {
+          "tp": 98494,
+          "fp": 70541,
+          "fn": 35418
+        },
+        "fixed": {
+          "tp": 68037,
+          "fp": 32483,
+          "fn": 65875
+        }
+      }
+    },
+    "v2b_no_pitch": {
+      "chord_nll": 3.7486252784729004,
+      "root_accuracy": 0.11955861002206802,
+      "proxy_chord_accuracy": 0.04205404594540596,
+      "groove_micro_f1": 0.5914783522658366,
+      "proxy_chord_slots": 11509,
+      "groove_bce": 0.43645578622817993,
+      "groove_calibrated_f1": 0.6280282792113963,
+      "counts": {
+        "roots_correct": 1376,
+        "n_slots": 11509,
+        "thresholds": [
+          0.41,
+          0.31,
+          0.45,
+          0.26,
+          0.27
+        ],
+        "calibrated": {
+          "tp": 89099,
+          "fp": 60731,
+          "fn": 44813
+        },
+        "fixed": {
+          "tp": 73157,
+          "fp": 40301,
+          "fn": 60755
+        }
+      }
+    },
+    "v2b_no_onsets": {
+      "chord_nll": 2.4567930698394775,
+      "root_accuracy": 0.42245200276374817,
+      "proxy_chord_accuracy": 0.22000174224376678,
+      "groove_micro_f1": 0.5735468143025001,
+      "proxy_chord_slots": 11509,
+      "groove_bce": 0.46518969535827637,
+      "groove_calibrated_f1": 0.6324441316673527,
+      "counts": {
+        "roots_correct": 4862,
+        "n_slots": 11509,
+        "thresholds": [
+          0.41,
+          0.31,
+          0.45,
+          0.26,
+          0.27
+        ],
+        "calibrated": {
+          "tp": 95260,
+          "fp": 72072,
+          "fn": 38652
+        },
+        "fixed": {
+          "tp": 68581,
+          "fp": 36654,
+          "fn": 65331
+        }
+      }
+    },
+    "v2b_no_lead": {
+      "chord_nll": 3.672250986099243,
+      "root_accuracy": 0.11955861002206802,
+      "proxy_chord_accuracy": 0.04205404594540596,
+      "groove_micro_f1": 0.5887210277003451,
+      "proxy_chord_slots": 11509,
+      "groove_bce": 0.4723472595214844,
+      "groove_calibrated_f1": 0.6270063980244697,
+      "counts": {
+        "roots_correct": 1376,
+        "n_slots": 11509,
+        "thresholds": [
+          0.41,
+          0.31,
+          0.45,
+          0.26,
+          0.27
+        ],
+        "calibrated": {
+          "tp": 89376,
+          "fp": 61800,
+          "fn": 44536
+        },
+        "fixed": {
+          "tp": 75502,
+          "fp": 47081,
+          "fn": 58410
+        }
+      }
+    }
+  }
+}
