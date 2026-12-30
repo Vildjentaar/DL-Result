@@ -35,11 +35,11 @@ Input Audio
 
 ## External Assets (Google Drive)
 
-GitHub rejects files larger than 100 MB, so the large external assets (`renderer/plugins/` and optional prebuilt `python/` runtime) are hosted separately:
+GitHub rejects files larger than 100 MB, so the large plugin bundle (`metal_cover_plugins_bundle.zip`) is hosted separately:
 
-- **Plugins & external bundle:** `YOUR_GOOGLE_DRIVE_LINK_HERE`
+- **Plugins & sfizz drum bundle (`metal_cover_plugins_bundle.zip`, ~833 MB):** `YOUR_GOOGLE_DRIVE_LINK_HERE`
 
-Extract the downloaded `plugins/` folder to:
+Extract `metal_cover_plugins_bundle.zip` **directly into the root of `metal-cover-pipeline/`** (merging folders when prompted). It places every file in the exact path expected by `renderer/config.json`:
 
 ```
 metal-cover-pipeline/
@@ -49,7 +49,15 @@ metal-cover-pipeline/
       CIRCVIT Bass/
         Circvit Bass.vst3
         Circvit Bass_1_0_2_Samples.hr1
+    tools/sfizz/bin/Release/
+      sfizz_render.exe
+      sfizz.dll
+    soundfonts/salamander-drumkit/
+      ALL.sfz
+      Samples/
 ```
+
+*(Note: `renderer/tools/sfizz/` and `renderer/soundfonts/salamander-drumkit/` are already included in this repo too, so merging simply keeps them in place.)*
 
 > **Note on licensing:** Only place assets in a public Drive link that you have permission to redistribute. Do **not** upload personal activation/license files (such as `AMH_user.xml`). Users running AMH (Ample Metal Hellrazer) need their own valid installation/library under `%USERPROFILE%\Documents\Ample Sound\AMH\`.
 
